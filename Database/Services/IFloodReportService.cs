@@ -79,6 +79,14 @@ public interface IFloodReportService
     /// </summary>
     /// <remarks>Flood report sources are included</remarks>
     Task<IReadOnlyCollection<FloodReport>> GetFloodReportsWithinMetres(double easting, double northing, double metres, CancellationToken ct);
+    
+    /// <summary>
+    /// Update the status of all flood reports in a source report.
+    /// </summary>
+    /// <param name="reportReference"></param>
+    /// <param name="ct"></param>
+    /// <returns></returns>
+    Task TriggerFromFloodReport(string? reportReference, CancellationToken ct);
 
     /// <summary>
     /// Deletes an existing flood report in the database.
@@ -93,5 +101,4 @@ public interface IFloodReportService
     Task<IReadOnlyCollection<Guid>> FindPotentialDuplicates(FloodReportType ReportType, double buffer, EligibilityCheckRecord incomingRecord, CancellationToken ct);
 
     Task<IReadOnlyCollection<FloodReportSourceDuplicate>?> GetPotentialDuplicatesById(Guid id, CancellationToken ct);
-
 }
