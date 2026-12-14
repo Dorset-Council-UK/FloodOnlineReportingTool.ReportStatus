@@ -24,7 +24,8 @@ builder.Services
     .AddSingleton<IInboxConsumer, FloodEventCreatedConsumer>()
     .AddSingleton<IInboxConsumer, FloodEventS19TriggeredConsumer>()
     .AddSingleton<IInboxConsumer, FloodEventUpdatedConsumer>()
-    .AddSingleton<IInboxConsumer, FloodSourceCreatedConsumer>();
+    .AddSingleton<IInboxConsumer, FloodSourceCreatedConsumer>()
+    .AddSingleton<IInboxConsumer, FloodReportTriggeredConsumer>();
 
 builder.Services.AddHostedService<OutboxWorker>();
 builder.Services.AddHostedService<InboxWorker>();
