@@ -219,53 +219,7 @@ public class FloodEventService(
 
         foreach (var reportReference in floodEvent.LinkedFloodReports)
         {
-            if (string.IsNullOrWhiteSpace(reportReference))
-            {
-                logger.LogWarning("Skipping status update because linked flood report reference is missing.");
-                continue;
-            }
-
-            var trimmedReference = reportReference.Trim();
-
-            var report = await context.FloodReports
-               .Include(r => r.SourceRecords)
-               .FirstOrDefaultAsync(r => r.Reference == trimmedReference, ct);
-
-            if (report is null)
-            {
-                logger.LogWarning("Skipping status update because flood report {ReportReference} was not found.", trimmedReference);
-                continue;
-            }
-
-            foreach (var sourceReport in report.SourceRecords)
-            {
-                FloodReportExtraInfoRequest messageBody = new FloodReportExtraInfoRequest(
-                sourceReport.Reference,
-                DateTimeOffset.UtcNow);
-
-                OutboxMessage outboxMessage = new()
-                {
-                    MessageType = nameof(FloodReportExtraInfoRequest),
-                    Message = JsonSerializer.Serialize(messageBody, _jsonOptions),
-                    Status = MessageStatus.Pending,
-                };
-
-                context.OutboxMessages.Add(outboxMessage);
-            }
-            await context.SaveChangesAsync(ct);
-
-            // Start from current values, then override only what should change.
-            var dto = report.ToDto() with
-            {
-                RecordStatus = RecordStatusIds.ActionNeeded
-            };
-
-            var updatedReport = await floodReportService.UpdateFloodReportByReference(trimmedReference, dto, ct);
-
-            if (updatedReport is null)
-            {
-                logger.LogWarning("Failed to update status for flood report {ReportReference}.", trimmedReference);
-            }
+            await floodReportService.TriggerFromFloodReport(reportReference, ct);
         }
         await context.SaveChangesAsync(ct);
 
