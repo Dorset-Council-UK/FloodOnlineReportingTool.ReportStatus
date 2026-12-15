@@ -2,22 +2,19 @@
 using FloodOnlineReportingTool.Contracts;
 using FloodOnlineReportingTool.Contracts.Topics;
 using FloodOnlineReportingTool.Database.Services;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Text.Json;
 
 namespace Messaging.Consumers;
 
-public sealed class FloodReportTriggeredConsumer(
-    ILogger<FloodReportTriggeredConsumer> logger,
+public sealed class FloodReportStatusUpdateRequestedConsumer(
+    ILogger<FloodReportStatusUpdateRequestedConsumer> logger,
     IConfiguration configuration,
     IServiceScopeFactory scopeFactory
 ) : IInboxConsumer
 {
-    public string ContractName => nameof(FloodReportExtraInfoRequest);
+    public string ContractName => nameof(FloodReportStatusUpdateRequested);
 
-    public string TopicName => $"{TopicNames.FloodReportExtraInfoRequest}{configuration["Messaging:TopicSuffix"]?.Trim()}";
+    public string TopicName => $"{TopicNames.FloodReportStatusUpdateRequested}{configuration["Messaging:TopicSuffix"]?.Trim()}";
 
     public ServiceBusProcessorOptions ProcessorOptions => new()
     {
@@ -33,7 +30,7 @@ public sealed class FloodReportTriggeredConsumer(
 
         try
         {
-            var message = JsonSerializer.Deserialize<FloodReportExtraInfoRequest>(args.Message.Body, _jsonOptions);
+            var message = JsonSerializer.Deserialize<FloodReportStatusUpdateRequested>(args.Message.Body, _jsonOptions);
             if (message is null)
             {
                 logger.LogError("Reading {Contract} {MessageId} failed", ContractName, args.Message.MessageId);
