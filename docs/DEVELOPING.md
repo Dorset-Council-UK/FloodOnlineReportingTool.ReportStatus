@@ -60,6 +60,11 @@ To run this project with minimal modification, you will need the following:
     Update-Database -Project Database -StartupProject FloodOnlineReportingTool.ReportStatus
    ```
 
+   To create the initial migration script, run:
+    ```shell
+     dotnet ef migrations script --project "Database" --startup-project "FloodOnlineReportingTool.ReportStatus" --idempotent --output artifacts/database-setup-script.sql
+    ```
+
 ## Database Setup
 
 This project uses PostgreSQL as its default database. Migrations and data seeding are automated, so no manual database setup is required.
