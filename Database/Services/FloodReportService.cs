@@ -187,6 +187,7 @@ public class FloodReportService(
                     FloodReportSourceDuplicate duplicateSource = new FloodReportSourceDuplicate
                     {
                         Id = Guid.NewGuid(),
+                        SendingCustomer = messageSource.SendingCustomer,
                         Reference = messageSource.Reference,
                         ViewUri = messageSource.ViewUri,
                         CreatedUtc = DateTimeOffset.UtcNow,
@@ -359,20 +360,19 @@ public class FloodReportService(
             return null;
         }
 
-        await context.FloodReports
+        var updatedUtc = DateTimeOffset.UtcNow;
+        var affected = await context.FloodReports
             .Where(fr => fr.Id == id)
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(fr => fr.RecordStatus, dto.RecordStatus)
                 .SetProperty(fr => fr.ResponsibleCustomers, dto.ResponsibleCustomers)
-                .SetProperty(fr => fr.SourceRecords, dto.SourceRecords)
-                .SetProperty(fr => fr.UpdatedUtc, DateTimeOffset.UtcNow), ct);
+                .SetProperty(fr => fr.UpdatedUtc, updatedUtc), ct);
 
-        return existing with
+        return affected == 0 ? null : existing with
         {
-            UpdatedUtc = DateTimeOffset.UtcNow,
+            UpdatedUtc = updatedUtc,
             RecordStatus = dto.RecordStatus,
             ResponsibleCustomers = dto.ResponsibleCustomers,
-            SourceRecords = dto.SourceRecords,
         };
     }
 
@@ -397,19 +397,19 @@ public class FloodReportService(
             return null;
         }
 
-            await context.FloodReports
+        var updatedUtc = DateTimeOffset.UtcNow;
+        var affected = await context.FloodReports
             .Where(fr => fr.Reference == trimmedReference)
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(fr => fr.RecordStatus, dto.RecordStatus)
                 .SetProperty(fr => fr.ResponsibleCustomers, dto.ResponsibleCustomers)
-                .SetProperty(fr => fr.UpdatedUtc, DateTimeOffset.UtcNow), ct);
+                .SetProperty(fr => fr.UpdatedUtc, updatedUtc), ct);
 
-        return existing with
+        return affected == 0 ? null : existing with
         {
-            UpdatedUtc = DateTimeOffset.UtcNow,
+            UpdatedUtc = updatedUtc,
             RecordStatus = dto.RecordStatus,
             ResponsibleCustomers = dto.ResponsibleCustomers,
-            SourceRecords = dto.SourceRecords,
         };
     }
 

@@ -11,6 +11,7 @@ public class CustomerDefaultsTests
     [InlineData(typeof(FloodEvent), nameof(FloodEvent.SendingCustomer))]
     [InlineData(typeof(FloodReport), nameof(FloodReport.ResponsibleCustomers))]
     [InlineData(typeof(FloodReportSource), nameof(FloodReportSource.SendingCustomer))]
+    [InlineData(typeof(FloodReportSourceDuplicate), nameof(FloodReportSourceDuplicate.SendingCustomer))]
     public void CustomerProperty_UsesDorsetAsDefaultAndSentinel(Type entityType, string propertyName)
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()

@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222150321_AddCustomerColumns";
+    public override string LastMigrationId => "20261222151639_AddDuplicateSourceSendingCustomer";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -340,6 +340,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Reference")
                     .IsRequired()
                     .HasColumnType("text");
+
+                b.Property<int>("SendingCustomer")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(2);
 
                 b.Property<DateTimeOffset?>("UpdatedUtc")
                     .HasColumnType("timestamp with time zone");
