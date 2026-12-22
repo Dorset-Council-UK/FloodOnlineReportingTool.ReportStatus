@@ -1,7 +1,12 @@
-﻿namespace FloodOnlineReportingTool.Database.Models;
+﻿using FloodOnlineReportingTool.Contracts.Shared;
+using System.Text.Json.Serialization;
+
+namespace FloodOnlineReportingTool.Database.Models;
 
 public record FloodEventCreateDto 
 {
+    [JsonPropertyName("customer")]
+    public required Customer SendingCustomer { get; init; }
     public required string Reference { get; init; }
     public required string Title { get; init; }
     public required Guid RecordStatus { get; init; }

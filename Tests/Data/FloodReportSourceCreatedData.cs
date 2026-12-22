@@ -30,7 +30,8 @@ public static class FloodReportSourceCreatedData
         ),
         false,
         false,
-        []
+        [],
+        (Customer)2
     );
 
     public static readonly FloodReportSourceCreated Property2 = new(
@@ -57,7 +58,8 @@ public static class FloodReportSourceCreatedData
         ),
         false,
         false,
-        []
+        [],
+        (Customer)2
     );
     public static readonly FloodReportSourceCreated Property3 = new(
         0,
@@ -83,7 +85,8 @@ public static class FloodReportSourceCreatedData
         ),
         false,
         false,
-        []
+        [],
+        (Customer)2
     );
     public static readonly FloodReportSourceCreated Property4 = new(
         0,
@@ -109,7 +112,8 @@ public static class FloodReportSourceCreatedData
         ),
         false,
         false,
-        []
+        [],
+        (Customer)2
     );
 
     public static IEnumerable<TheoryDataRow<FloodReportSourceCreated, string>> FloodProperty_4 => [
@@ -120,6 +124,7 @@ public static class FloodReportSourceCreatedData
     ];
 
     public static readonly FloodReportSourceVerifyContact Verify1 = new(
-        Guid.Parse("019fc847-ad92-7083-aa4c-1d2e1bc2ee34")
+        Guid.Parse("019fc847-ad92-7083-aa4c-1d2e1bc2ee34"),
+        (Customer)2
     );
 }

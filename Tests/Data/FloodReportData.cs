@@ -30,6 +30,7 @@ public static class FloodReportData
 
         return new()
         {
+            SendingCustomer = (Customer)2,
             FloodReportId = reportId,
             Reference = recordRef,
             ViewUri = new Uri("https://example.com/floodreport"),

@@ -6,6 +6,7 @@ namespace FloodOnlineReportingTool.Database.Models;
 public record FloodReportSourceDuplicate : ICreatedUpdated
 {
     public required Guid Id { get; init; } // This is the primary key for this table
+    public required Customer SendingCustomer { get; init; }
     public required string Reference { get; init; }
     public required Uri ViewUri { get; init; }
 

@@ -17,6 +17,7 @@ public static class FloodReportSourceData
 
         return new FloodReportSource
         {
+            SendingCustomer = (Customer)2,
             Reference = recordRef,
             ViewUri = new Uri($"https://example.com/floodreport/HKFGHDSDFCW"),
             CreatedUtc = TestCreatedDate,

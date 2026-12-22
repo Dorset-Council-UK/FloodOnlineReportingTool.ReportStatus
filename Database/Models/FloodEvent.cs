@@ -6,6 +6,7 @@ namespace FloodOnlineReportingTool.Database.Models;
 public record FloodEvent : ICreatedUpdated
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
+    public required Customer SendingCustomer { get; init; } // This is the customer that reported this flood
     public required string Reference { get; init; }
     public required string Title { get; set; }
     public required Guid RecordStatus { get; set; }

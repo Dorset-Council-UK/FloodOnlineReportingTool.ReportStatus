@@ -1,4 +1,5 @@
-﻿using FloodOnlineReportingTool.Database.Models;
+﻿using FloodOnlineReportingTool.Contracts.Shared;
+using FloodOnlineReportingTool.Database.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -11,6 +12,11 @@ internal class FloodReportSourceDuplicateConfiguration : IEntityTypeConfiguratio
         builder.HasKey(o => o.Id);
         // Unique constraint ensures Reference is consistent across FORT modules
         builder.HasAlternateKey(o => o.Reference);
+
+        builder
+            .Property(o => o.SendingCustomer)
+            .HasDefaultValue(Customer.DorsetCouncil)
+            .HasSentinel(Customer.DorsetCouncil);
 
         builder.HasIndex(o => o.EligibilityCheckId);
 

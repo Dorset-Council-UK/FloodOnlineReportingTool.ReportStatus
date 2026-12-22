@@ -36,6 +36,7 @@ public class FloodReportService(
 
         FloodReportSource messageSource = new FloodReportSource()
         {
+            SendingCustomer = message.Customer,
             FloodReportId = floodReportId, 
             Reference = message.Reference,
             ViewUri = message.ViewUri,
@@ -111,9 +112,21 @@ public class FloodReportService(
             ExistingIds = await FindPotentialDuplicates(ReportType, buffer, checkRecord, ct);
         }
 
+        // TODO - Improve this logic! Currently we include the sending customer (assumed to be the LLFA) and
+        // add the Wessex EA office if assigned but we might need to support more none LLFA organisations
+        // in the future.
+        var incomingResponsibleCustomers = messageSource.SendingCustomer;
+        if (messageSource.Organisations.Any(organisation => organisation.OrganisationId == OrganisationIds.Wessex))
+        {
+            incomingResponsibleCustomers |= Customer.EnvironmentAgency;
+        }
+
         // Build the flood report and the initial source
         if (ExistingIds.Count == 0)
         {
+            // We should also be using the primary cause to determine the responsible customer(s) but this is not
+            // currently used here. Is the logic correctly applied in the Public module?
+
             // Add the new source
             var ReportStatusFloodReportId = Guid.CreateVersion7();
             var generatedReport = new FloodReport()
@@ -122,6 +135,7 @@ public class FloodReportService(
                 Reference = await CreateReference(ct),
                 RecordStatus = RecordStatusIds.New,
                 RecordType = ReportType,
+                ResponsibleCustomers = incomingResponsibleCustomers,
                 Geom = messageSource.Geom,
                 CreatedUtc = DateTimeOffset.UtcNow,
                 UpdatedUtc = null,
@@ -166,12 +180,14 @@ public class FloodReportService(
                         .Where(fr => ExistingIds.Contains(fr.Id))
                         .ExecuteUpdateAsync(setters => setters
                             .SetProperty(fr => fr.RecordStatus, RecordStatusIds.DuplicateDetected)
+                            .SetProperty(fr => fr.ResponsibleCustomers, fr => fr.ResponsibleCustomers | incomingResponsibleCustomers)
                             .SetProperty(fr => fr.UpdatedUtc, duplicateDetectedUtc), ct);
 
                     // Add the duplicate source record
                     FloodReportSourceDuplicate duplicateSource = new FloodReportSourceDuplicate
                     {
                         Id = Guid.NewGuid(),
+                        SendingCustomer = messageSource.SendingCustomer,
                         Reference = messageSource.Reference,
                         ViewUri = messageSource.ViewUri,
                         CreatedUtc = DateTimeOffset.UtcNow,
@@ -230,6 +246,7 @@ public class FloodReportService(
                 .Select(r => r with
                 {
                     RecordStatus = RecordStatusIds.DuplicateDetected,
+                    ResponsibleCustomers = r.ResponsibleCustomers | incomingResponsibleCustomers,
                     UpdatedUtc = duplicateDetectedUtc,
                 })
                 .ToList();
@@ -343,18 +360,19 @@ public class FloodReportService(
             return null;
         }
 
-        await context.FloodReports
+        var updatedUtc = DateTimeOffset.UtcNow;
+        var affected = await context.FloodReports
             .Where(fr => fr.Id == id)
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(fr => fr.RecordStatus, dto.RecordStatus)
-                .SetProperty(fr => fr.SourceRecords, dto.SourceRecords)
-                .SetProperty(fr => fr.UpdatedUtc, DateTimeOffset.UtcNow), ct);
+                .SetProperty(fr => fr.ResponsibleCustomers, dto.ResponsibleCustomers)
+                .SetProperty(fr => fr.UpdatedUtc, updatedUtc), ct);
 
-        return existing with
+        return affected == 0 ? null : existing with
         {
-            UpdatedUtc = DateTimeOffset.UtcNow,
+            UpdatedUtc = updatedUtc,
             RecordStatus = dto.RecordStatus,
-            SourceRecords = dto.SourceRecords,
+            ResponsibleCustomers = dto.ResponsibleCustomers,
         };
     }
 
@@ -379,17 +397,19 @@ public class FloodReportService(
             return null;
         }
 
-            await context.FloodReports
+        var updatedUtc = DateTimeOffset.UtcNow;
+        var affected = await context.FloodReports
             .Where(fr => fr.Reference == trimmedReference)
             .ExecuteUpdateAsync(setters => setters
                 .SetProperty(fr => fr.RecordStatus, dto.RecordStatus)
-                .SetProperty(fr => fr.UpdatedUtc, DateTimeOffset.UtcNow), ct);
+                .SetProperty(fr => fr.ResponsibleCustomers, dto.ResponsibleCustomers)
+                .SetProperty(fr => fr.UpdatedUtc, updatedUtc), ct);
 
-        return existing with
+        return affected == 0 ? null : existing with
         {
-            UpdatedUtc = DateTimeOffset.UtcNow,
+            UpdatedUtc = updatedUtc,
             RecordStatus = dto.RecordStatus,
-            SourceRecords = dto.SourceRecords,
+            ResponsibleCustomers = dto.ResponsibleCustomers,
         };
     }
 
@@ -417,7 +437,9 @@ public class FloodReportService(
         {
             FloodReportExtraInfoRequest messageBody = new(
                 sourceReport.Reference,
-                DateTimeOffset.UtcNow);
+                DateTimeOffset.UtcNow,
+                sourceReport.SendingCustomer
+            );
 
             OutboxMessage outboxMessage = new()
             {
