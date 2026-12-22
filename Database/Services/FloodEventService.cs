@@ -77,6 +77,7 @@ public class FloodEventService(
 
         var floodEvent = new FloodEvent
         {
+            SendingCustomer = dto.SendingCustomer,
             Reference = dto.Reference.Trim(),
             Title = dto.Title.Trim(),
             RecordStatus = dto.RecordStatus,

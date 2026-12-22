@@ -1,3 +1,4 @@
+using FloodOnlineReportingTool.ReportStatus.Options;
 using FloodOnlineReportingTool.ReportStatus.Services;
 using FloodOnlineReportingTool.ReportStatus.Services.Search;
 using Microsoft.AspNetCore.Http.Json;
@@ -9,7 +10,7 @@ builder.AddKeyVaults();
 
 // Configure all the settings.
 var identityOptions = builder.AddReportStatusIdentityOptions();
-builder.AddReportStatusOptions();
+var reportStatusOptions = builder.AddReportStatusOptions();
 
 builder.Services.AddReportStatusAuthentication(builder.Configuration);
 builder.Services.AddProblemDetails();
@@ -43,6 +44,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.MapReportStatusHealthChecks();
 app.MapReportStatusEndpoints();
+
+app.Logger.LogInformation("Customer(s) {customer}", reportStatusOptions?.Customer.ToString() ?? "UNKNOWN");
 
 await app
     .RunAsync()

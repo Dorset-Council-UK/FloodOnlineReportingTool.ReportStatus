@@ -1,9 +1,10 @@
-using System.Reflection;
 using Azure.Messaging.ServiceBus;
 using FloodOnlineReportingTool.Contracts;
+using FloodOnlineReportingTool.Contracts.Shared;
 using FloodOnlineReportingTool.Contracts.Topics;
 using Microsoft.Extensions.Configuration;
 using System.Net.Mime;
+using System.Reflection;
 using Tests.Data;
 
 namespace Tests.Integration;
@@ -110,7 +111,8 @@ public class ServiceBusPublishTests
             Easting: 368991.12,
             Northing: 90881.94,
             HasContacts: false,
-            ContactRecordTypes: []);
+            ContactRecordTypes: [],
+            (Customer)2);
 
         await PublishToTopicAsync(
             message,

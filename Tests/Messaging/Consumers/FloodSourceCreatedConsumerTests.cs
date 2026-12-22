@@ -156,7 +156,8 @@ public class FloodSourceCreatedConsumerTests
             ),
             HasInvestigation: false,
             HasContacts: false,
-            ContactRecordTypes: []
+            ContactRecordTypes: [],
+            (Customer)2
         );
         var message = ServiceBusModelFactory.ServiceBusReceivedMessage(body: BinaryData.FromObjectAsJson(floodReportSourceCreated, JsonSerializerOptions.Web));
         var args = Substitute.For<ProcessMessageEventArgs>(message, Substitute.For<ServiceBusReceiver>(), TestContext.Current.CancellationToken);
@@ -202,7 +203,8 @@ public class FloodSourceCreatedConsumerTests
             ),
             HasInvestigation: false,
             HasContacts: false,
-            ContactRecordTypes: []
+            ContactRecordTypes: [],
+            (Customer)2
         );
         var message = ServiceBusModelFactory.ServiceBusReceivedMessage(body: BinaryData.FromObjectAsJson(floodReportSourceCreated, JsonSerializerOptions.Web));
         var args = Substitute.For<ProcessMessageEventArgs>(message, Substitute.For<ServiceBusReceiver>(), TestContext.Current.CancellationToken);

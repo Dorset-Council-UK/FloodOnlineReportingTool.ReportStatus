@@ -60,7 +60,8 @@ internal static class TestEndpoints
                 ecc,
                 false,
                 false,
-                []
+                [],
+                (Customer)2
             );
 
             await floodReportService.CreateFromFloodReportCreated(prsc, cancellationToken).ConfigureAwait(false);

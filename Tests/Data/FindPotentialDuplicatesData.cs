@@ -404,6 +404,7 @@ public static class FindPotentialDuplicatesData
 
         var source = new FloodReportSource
         {
+            SendingCustomer = (Customer)2,
             FloodReportId = reportId,
             Reference = "TEST-REF",
             ViewUri = new Uri("https://example.com/test"),
@@ -423,6 +424,7 @@ public static class FindPotentialDuplicatesData
         return new FloodReport
         {
             Id = reportId,
+            ResponsibleCustomers = (Customer)2,
             Reference = $"TEST-{reportId.ToString()[..8].ToUpperInvariant()}",
             RecordStatus = RecordStatusIds.New,
             RecordType = recordType,

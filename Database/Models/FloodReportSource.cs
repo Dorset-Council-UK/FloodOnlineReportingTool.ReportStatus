@@ -7,6 +7,7 @@ namespace FloodOnlineReportingTool.Database.Models;
 public record FloodReportSource : ICreatedUpdated
 {
     public Guid Id { get; init; } = Guid.CreateVersion7(); // Primary key and not the same as in calling apps
+    public required Customer SendingCustomer { get; init; } // This is the customer that reported this flood
     public required string Reference { get; init; } // This is the common reference key
     public required Uri ViewUri { get; init; }
 

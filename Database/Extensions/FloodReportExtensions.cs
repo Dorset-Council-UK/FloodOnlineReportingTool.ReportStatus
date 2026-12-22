@@ -1,4 +1,5 @@
 ﻿using FloodOnlineReportingTool.Contracts;
+using FloodOnlineReportingTool.Contracts.Shared;
 using FloodOnlineReportingTool.Contracts.Shared.Models;
 using FloodOnlineReportingTool.Contracts.Shared.Search;
 
@@ -15,6 +16,7 @@ public static class FloodReportExtensions
             Id = floodReport.Id,
             Reference = floodReport.Reference,
             RecordStatus = floodReport.RecordStatus,
+            ResponsibleCustomers = floodReport.ResponsibleCustomers,
             SourceRecords = floodReport.SourceRecords
         };
     }
@@ -26,7 +28,8 @@ public static class FloodReportExtensions
             floodReport.Geom.X,
             floodReport.Geom.Y,
             floodReport.SourceRecords.Any(sr => sr.HasContacts),
-            floodReport.SourceRecords.SelectMany(sr => sr.ContactRecordTypes).Distinct().ToList()
+            floodReport.SourceRecords.SelectMany(sr => sr.ContactRecordTypes).Distinct().ToList(),
+            floodReport.ResponsibleCustomers
         );
     }
 
@@ -40,7 +43,8 @@ public static class FloodReportExtensions
             floodReport.SourceRecords.Any(sr => sr.HasInvestigation),
             floodReport.SourceRecords.Any(sr => sr.HasContacts),
             floodReport.SourceRecords.SelectMany(sr => sr.ContactRecordTypes).Distinct().ToList(),
-            null
+            null,
+            floodReport.ResponsibleCustomers
         );
     }
 

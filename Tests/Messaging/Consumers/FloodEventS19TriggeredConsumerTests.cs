@@ -1,5 +1,6 @@
 ﻿using Azure.Messaging.ServiceBus;
 using FloodOnlineReportingTool.Contracts;
+using FloodOnlineReportingTool.Contracts.Shared;
 using FloodOnlineReportingTool.Contracts.Topics;
 using FloodOnlineReportingTool.Database.Services;
 using Messaging.Consumers;
@@ -132,7 +133,8 @@ public class FloodEventS19TriggeredConsumerTests
 
         var floodEventS19Triggered = new FloodEventS19Triggered(
             Reference: "REF-123",
-            TriggeredUtc: DateTimeOffset.UtcNow
+            TriggeredUtc: DateTimeOffset.UtcNow,
+            (Customer)2
         );
         var message = ServiceBusModelFactory.ServiceBusReceivedMessage(body: BinaryData.FromObjectAsJson(floodEventS19Triggered, JsonSerializerOptions.Web));
         var args = Substitute.For<ProcessMessageEventArgs>(message, Substitute.For<ServiceBusReceiver>(), TestContext.Current.CancellationToken);
@@ -156,7 +158,8 @@ public class FloodEventS19TriggeredConsumerTests
 
         var floodEventS19Triggered = new FloodEventS19Triggered(
             Reference: "REF-123",
-            TriggeredUtc: DateTimeOffset.UtcNow
+            TriggeredUtc: DateTimeOffset.UtcNow,
+            (Customer)2
         );
         var message = ServiceBusModelFactory.ServiceBusReceivedMessage(body: BinaryData.FromObjectAsJson(floodEventS19Triggered, JsonSerializerOptions.Web));
         var args = Substitute.For<ProcessMessageEventArgs>(message, Substitute.For<ServiceBusReceiver>(), TestContext.Current.CancellationToken);

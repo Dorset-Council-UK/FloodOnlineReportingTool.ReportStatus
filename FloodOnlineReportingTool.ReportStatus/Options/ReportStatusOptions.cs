@@ -1,4 +1,6 @@
-﻿namespace FloodOnlineReportingTool.ReportStatus.Options;
+﻿using FloodOnlineReportingTool.Contracts.Shared;
+
+namespace FloodOnlineReportingTool.ReportStatus.Options;
 
 public class ReportStatusOptions
 {
@@ -8,4 +10,5 @@ public class ReportStatusOptions
     public required string ApiKey { get; init; }
     public required Uri AddressNameUrl { get; init; }
     public required Uri StreetNameUrl { get; init; }
+    public required Customer Customer { get; init; }
 }

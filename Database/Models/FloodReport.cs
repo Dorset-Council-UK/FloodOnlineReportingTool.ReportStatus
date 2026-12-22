@@ -6,6 +6,7 @@ namespace FloodOnlineReportingTool.Database.Models;
 public record FloodReport : ICreatedUpdated
 {
     public required Guid Id { get; init; }
+    public required Customer ResponsibleCustomers { get; set; } // This is the customer(s) responsible for the flood report.
     public required string Reference { get; init; }
     public required Guid RecordStatus { get; init; }
     public required FloodReportType RecordType { get; init; }
